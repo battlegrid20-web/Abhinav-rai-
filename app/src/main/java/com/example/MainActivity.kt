@@ -395,6 +395,15 @@ fun ArrowFlowApp(viewModel: GameViewModel) {
                     ActiveModal.PRIVACY -> LegalTextDialog(
                         title = strings.privacyPolicy,
                         body = "Arrow Out stores your levels, scores, stars, and preferences locally on your device without requiring an account. Advertising consent is confirmed before initializing Unity Ads.",
+                        actionLabel = strings.openFullPolicy,
+                        onAction = {
+                            val privacyUrl = "https://arrow-out-privacy-policy.blogspot.com/2026/12/privacy-policy-arrow-out.html"
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, privacyUrl.toUri()))
+                            }.onFailure {
+                                viewModel.showToast(privacyUrl)
+                            }
+                        },
                         onDismiss = { viewModel.closeModal() }
                     )
                 }

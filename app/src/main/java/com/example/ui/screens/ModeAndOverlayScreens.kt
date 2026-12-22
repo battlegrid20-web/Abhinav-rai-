@@ -616,12 +616,30 @@ fun CloudRestoreDialog(levelNumber: Int, onUpdate: () -> Unit, onDismiss: () -> 
 }
 
 @Composable
-fun LegalTextDialog(title: String, body: String, onDismiss: () -> Unit) {
+fun LegalTextDialog(
+    title: String,
+    body: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    onDismiss: () -> Unit
+) {
     val strings = LocalAppStrings.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, color = ChocolateText) },
         text = { Text(body, color = ChocolateMuted) },
+        dismissButton = if (actionLabel != null && onAction != null) {
+            {
+                TextButton(
+                    onClick = onAction,
+                    modifier = Modifier.testTag("legal_external_link_button")
+                ) {
+                    Text(actionLabel)
+                }
+            }
+        } else {
+            null
+        },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(strings.close) }
         }
