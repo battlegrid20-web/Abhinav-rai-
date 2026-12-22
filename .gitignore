@@ -16,4 +16,8 @@
 local.properties
 .env
 debug.keystore
+*.jks
+*.b64
+upload-keystore.*
+my-upload-key.*
 *-debug.log
