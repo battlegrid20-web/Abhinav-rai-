@@ -1,11 +1,18 @@
-<div align="center">
+# Arrow Flow — Android (Kotlin + Jetpack Compose + Unity Ads)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+## Unity Ads Configuration
+- **SDK Dependency**: `com.unity3d.ads:unity-ads:4.18.0` (`gradle/libs.versions.toml` + `app/build.gradle.kts`).
+- **Game ID**: `800492935` (`AdsConfig.gameId` in `AdsManager.kt`, `testMode = BuildConfig.UNITY_ADS_TEST_MODE` — `false` in both debug and release).
+- **Banner Placement ID (Top & Bottom)**: `AP_Banner_Android`
+- **Interstitial Placement ID**: `BP_Interstitial_Android`
+- **Rewarded Placement ID**: `BP_Rewarded_Android`
 
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Where Unity Ads Calls Are Hooked
+- `app/src/main/AndroidManifest.xml`: Declares `INTERNET` and `ACCESS_NETWORK_STATE`.
+- `app/src/main/java/com/example/ads/AdsManager.kt`: Initializes `UnityAds`, preloads and shows Interstitial (`BP_Interstitial_Android`) and Rewarded (`BP_Rewarded_Android`) placements with null-safety, auto-preload on completion/failure, and frequency/cooldown rules (`minLevelForInterstitial = 4`, every 3rd level, 90s cooldown, every 2nd retry).
+- `app/src/main/java/com/example/MainActivity.kt`: Binds foreground `Activity` via `viewModel.attachActivity(this)` for full-screen and banner ads.
+- `app/src/main/java/com/example/core/GameViewModel.kt`:
+  - Startup / Consent: `init` (when already accepted) and `acceptConsent()` initialize `adsManager`.
+  - Interstitial transitions: `handleLevelWon()` and `retryCurrentLevel()`.
+  - Rewarded hooks: `watchAdToContinueDrops()`, `watchAdForHint()`, `watchAdDoubleResultCoins()`, `claimDailyFreeBonus()`, and `selectOrUnlockThemeWithAd()`.
+- `app/src/main/java/com/example/ui/screens/BootAndHomeScreens.kt`: Contains `BannerAdSlot` helper (not mounted in `MainActivity.kt` so the full-screen UI stays clean without empty placeholder bars). Interstitial and Rewarded live ads remain active.
